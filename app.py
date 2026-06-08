@@ -716,6 +716,8 @@ def admin_unblock_slot(block_id):
     flash("Court slot unblocked.", "success")
     return redirect(url_for("admin_dashboard"))
 
+import os
 
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
