@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | THE COURTYARD{% endblock %}
+{% block page %}admin{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Admin Dashboard</p>
+  <h1>Operations center</h1>
+  <p>Manage bookings, blocked slots, registered users, revenue, and court demand.</p>
+</section>
+
+<section class="admin-stats">
+  <article class="glass tilt-card"><span>Total Bookings</span><strong>{{ stats.total_bookings }}</strong></article>
+  <article class="glass tilt-card"><span>Today</span><strong>{{ stats.today_bookings }}</strong></article>
+  <article class="glass tilt-card"><span>Total Users</span><strong>{{ stats.total_users }}</strong></article>
+  <article class="glass tilt-card"><span>Revenue</span><strong>INR {{ stats.revenue }}</strong></article>
+</section>
+
+<section class="admin-grid">
+  <div class="table-card glass">
+    <h2>Court-wise Bookings</h2>
+    <div class="court-bars">
+      {% for court in courts %}
+        {% set row = court_rows | selectattr('court_number', 'equalto', court) | list | first %}
+        {% set total = row.total if row else 0 %}
+        <div><span>Court {{ court }}</span><meter min="0" max="20" value="{{ total }}"></meter><strong>{{ total }}</strong></div>
+      {% endfor %}
+    </div>
+  </div>
+  <form class="table-card glass" method="post" action="{{ url_for('admin_block_slot') }}">
+    <h2>Block Court Slot</h2>
+    <label>Court<select name="court_number">{% for court in courts %}<option value="{{ court }}">Court {{ court }}</option>{% endfor %}</select></label>
+    <label>Date<input type="date" name="booking_date" min="{{ today_iso }}" value="{{ today_iso }}" required></label>
+    <label>Start Time<select name="start_hour">{% for hour in hours %}<option value="{{ hour }}">{{ time_label(hour) }}</option>{% endfor %}</select></label>
+    <label>Reason<input name="reason" placeholder="Maintenance / private event"></label>
+    <button class="btn neon" type="submit">Block Slot</button>
+  </form>
+</section>
+
+<section class="admin-grid">
+  <form class="table-card glass" method="post" action="{{ url_for('admin_create_event') }}" enctype="multipart/form-data">
+    <h2>Add Event</h2>
+    <label>Event Name<input name="eventName" required placeholder="Summer Rally Night"></label>
+    <label>Event Date<input type="date" name="eventDate" required></label>
+    <label>Short Description<textarea name="description" placeholder="A short note about the event"></textarea></label>
+    <label>Cover Image<input type="file" name="coverImage" accept="image/*"></label>
+    <label>Gallery Images<input type="file" name="galleryImages" accept="image/*" multiple></label>
+    <button class="btn neon" type="submit">Create Event</button>
+  </form>
+
+  <div class="table-card glass">
+    <h2>Manage Events</h2>
+    <div class="event-admin-list">
+      {% for event in events %}
+      <article class="event-admin-item">
+        <img src="{{ url_for('static', filename=event.coverImageUrl or 'images/pickleball-facility.png') }}" alt="{{ event.eventName }}">
+        <form method="post" action="{{ url_for('admin_edit_event', event_id=event.id) }}" enctype="multipart/form-data">
+          <label>Event Name<input name="eventName" value="{{ event.eventName }}" required></label>
+          <label>Event Date<input type="date" name="eventDate" value="{{ event.eventDate }}" required></label>
+          <label>Description<textarea name="description">{{ event.description }}</textarea></label>
+          <label>Replace Cover<input type="file" name="coverImage" accept="image/*"></label>
+          <label class="check-row"><input type="checkbox" name="isVisible" {% if event.isVisible %}checked{% endif %}> Visible to customers</label>
+          <div class="admin-actions">
+            <button class="mini" type="submit">Save</button>
+            <button class="mini danger" type="submit" form="delete-event-{{ event.id }}">Delete Event</button>
+          </div>
+        </form>
+        <form id="delete-event-{{ event.id }}" method="post" action="{{ url_for('admin_delete_event', event_id=event.id) }}" onsubmit="return confirm('Delete this event and all its images?');"></form>
+        <form class="upload-strip" method="post" action="{{ url_for('admin_add_event_images', event_id=event.id) }}" enctype="multipart/form-data">
+          <label>Caption<input name="caption" placeholder="Optional caption"></label>
+          <label>Add Images<input type="file" name="galleryImages" accept="image/*" multiple required></label>
+          <button class="mini" type="submit">Upload Images</button>
+        </form>
+        <small>{{ event.image_count }} gallery image(s)</small>
+      </article>
+      {% else %}
+        <p>No events created yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="table-card glass">
+  <h2>Event Images</h2>
+  <div class="admin-image-grid">
+    {% for image in event_images %}
+      <article>
+        <img src="{{ url_for('static', filename=image.imageUrl) }}" alt="{{ image.caption or image.eventName }}">
+        <div>
+          <strong>{{ image.eventName }}</strong>
+          <small>{{ image.caption or "No caption" }}</small>
+          <form method="post" action="{{ url_for('admin_delete_event_image', image_id=image.id) }}" onsubmit="return confirm('Delete this event image?');">
+            <button class="mini danger" type="submit">Delete Image</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <p>No event images uploaded yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="table-card glass">
+  <h2>All Bookings</h2>
+  <div class="responsive-table">
+    <table>
+      <thead><tr><th>User</th><th>Court</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for booking in bookings %}
+        <tr>
+          <td data-label="User">{{ booking.name }}<small>{{ booking.email }}</small></td>
+          <td data-label="Court">Court {{ booking.court_number }}</td>
+          <td data-label="Date">{{ booking.booking_date }}</td>
+          <td data-label="Time">{{ booking.start_time }} - {{ booking.end_time }}</td>
+          <td data-label="Status"><span class="pill {{ booking.status|lower }}">{{ booking.status }}</span></td>
+          <td data-label="Action">{% if booking.status == 'confirmed' %}<form method="post" action="{{ url_for('admin_cancel_booking', booking_id=booking.id) }}"><button class="mini danger" type="submit">Cancel</button></form>{% else %}<span class="muted">No action</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No bookings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="table-card glass">
+    <h2>Blocked Slots</h2>
+    <div class="responsive-table">
+      <table>
+        <thead><tr><th>Court</th><th>Date</th><th>Time</th><th>Reason</th><th></th></tr></thead>
+        <tbody>
+          {% for slot in blocked %}
+          <tr>
+            <td data-label="Court">Court {{ slot.court_number }}</td>
+            <td data-label="Date">{{ slot.booking_date }}</td>
+            <td data-label="Time">{{ slot.start_time }} - {{ slot.end_time }}</td>
+            <td data-label="Reason">{{ slot.reason }}</td>
+            <td data-label="Action"><form method="post" action="{{ url_for('admin_unblock_slot', block_id=slot.id) }}"><button class="mini" type="submit">Unblock</button></form></td>
+          </tr>
+          {% else %}<tr><td colspan="5">No blocked slots.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="table-card glass">
+    <h2>Registered Users</h2>
+    <div class="responsive-table">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Bookings</th><th>Created</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td data-label="Name">{{ user.name }}</td>
+            <td data-label="Email">{{ user.email }}</td>
+            <td data-label="Bookings">{{ user.booking_count }}</td>
+            <td data-label="Created">{{ user.created_at }}</td>
+            <td data-label="Action">
+              {% if user.email == admin_email %}
+                <span class="muted">Protected</span>
+              {% else %}
+                <form method="post" action="/admin/users/{{ user.id }}/delete" onsubmit="return confirm('Remove this user and all their bookings from the database?');">
+                  <button class="mini danger" type="submit">Remove</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}<tr><td colspan="5">No users yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+</section>
+{% endblock %}

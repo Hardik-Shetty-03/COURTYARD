@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}About | THE COURTYARD{% endblock %}
+{% block page %}about{% endblock %}
+{% block content %}
+<section class="subhero">
+  <div><p class="eyebrow">About Us</p><h1>Indoor courts with startup-level polish.</h1><p>THE COURTYARD is designed for players who want easy bookings, clean facilities, quality gear, and a premium place to play every day.</p></div>
+  <img src="{{ url_for('static', filename='images/pickleball-facility.png') }}" alt="The Courtyard indoor facility">
+</section>
+<section class="stats-grid">
+  <article class="tilt-card glass"><h3>Professional Courts</h3><p>Three indoor courts with high-grip surfaces and strong lighting.</p></article>
+  <article class="tilt-card glass"><h3>Player Comfort</h3><p>Climate-controlled play, seating, water station, and clean amenities.</p></article>
+  <article class="tilt-card glass"><h3>Community Energy</h3><p>Built for casual sessions, competitive rallies, leagues, and events.</p></article>
+</section>
+
+<section class="page-head">
+  <p class="eyebrow">Events Gallery</p>
+  <h1>Moments from the court</h1>
+  <p>Browse tournaments, social nights, clinics, and community play hosted at THE COURTYARD.</p>
+</section>
+
+<section class="event-grid">
+  {% for event in events %}
+    <a class="event-card glass" href="{{ url_for('event_detail', event_id=event.id) }}">
+      <img src="{{ url_for('static', filename=event.coverImageUrl or 'images/pickleball-facility.png') }}" alt="{{ event.eventName }}">
+      <div>
+        <small>{{ event.eventDate }} · {{ event.image_count }} image(s)</small>
+        <h3>{{ event.eventName }}</h3>
+        <p>{{ event.description }}</p>
+      </div>
+    </a>
+  {% else %}
+    <div class="table-card glass"><p>No visible events yet.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}

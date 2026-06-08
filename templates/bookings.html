@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | THE COURTYARD{% endblock %}
+{% block page %}bookings{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Player Account</p>
+  <h1>My Bookings</h1>
+  <p>Upcoming and past reservations are stored here.</p>
+</section>
+<section class="table-card glass">
+  <div class="responsive-table">
+    <table>
+      <thead><tr><th>Date</th><th>Court</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>{{ booking.booking_date }}</td>
+            <td>Court {{ booking.court_number }}</td>
+            <td>{{ booking.start_time }} - {{ booking.end_time }}</td>
+            <td><span class="pill {{ booking.status|lower }}">{{ booking.status }}</span></td>
+            <td>
+              {% if booking.id in cancellable_booking_ids %}
+                <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}"><button class="mini danger" type="submit">Cancel</button></form>
+              {% else %}
+                <span class="muted">Stored</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No bookings yet. Book your first court.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

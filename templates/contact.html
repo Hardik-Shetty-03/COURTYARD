@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Contact | THE COURTYARD{% endblock %}
+{% block page %}contact{% endblock %}
+{% block content %}
+<section class="form-layout">
+  <div class="copy-panel">
+    <p class="eyebrow">Contact</p>
+    <h1>Let’s get your next rally moving.</h1>
+    <p>Questions about bookings, memberships, events, or facility rentals? Send a message and our team will respond quickly.</p>
+    <div class="contact-list"><span>Location: 123 Pickle Way</span><span>Phone: (555) 123-4567</span><span>Email: hello@picklehub.com</span></div>
+  </div>
+  <form class="glass form-card" method="post">
+    <label>Name<input name="name" required placeholder="Your name"></label>
+    <label>Email<input type="email" name="email" required placeholder="you@example.com"></label>
+    <label>Message<textarea name="message" required placeholder="How can we help?"></textarea></label>
+    <button class="btn neon" type="submit">Send Message</button>
+  </form>
+</section>
+{% endblock %}

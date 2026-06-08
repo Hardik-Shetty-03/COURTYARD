@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Book a Court | THE COURTYARD{% endblock %}
+{% block page %}book{% endblock %}
+{% block content %}
+<section class="booking-hero">
+  <div>
+    <p class="eyebrow">Booking Flow</p>
+    <h1>Select courts and time slots.</h1>
+    <p>Choose one court, multiple courts at the same time, or continuous hours. Booked and blocked slots are locked automatically.</p>
+  </div>
+  <div class="glass mini-summary">
+    <strong>INR 600</strong><span>per court hour</span><small>Paddles and balls included</small>
+  </div>
+</section>
+
+<section class="booking-app glass" data-booking-app data-slots-url="{{ url_for('api_slots') }}" data-confirm-url="{{ url_for('confirm_booking') }}">
+  <div class="booking-toolbar">
+    <label>Date<input type="date" data-booking-date min="{{ today_iso }}" value="{{ today_iso }}"></label>
+    <div class="legend"><span class="available"></span>Available <span class="selected"></span>Selected <span class="booked"></span>Booked / Blocked</div>
+  </div>
+  <div class="slot-grid-wrap">
+    <div class="slot-grid" data-slot-grid>
+      <strong>Time</strong>
+      {% for court in courts %}<strong>Court {{ court }}</strong>{% endfor %}
+    </div>
+  </div>
+  <aside class="checkout-panel">
+    <h2>Booking Summary</h2>
+    <div data-summary-list class="summary-list"><p>No slots selected yet.</p></div>
+    <div class="checkout-total"><span>Total</span><strong data-total>$0</strong></div>
+    <button class="btn neon" type="button" data-confirm-booking>Confirm Booking</button>
+  </aside>
+</section>
+{% endblock %}

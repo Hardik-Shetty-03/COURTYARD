@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | THE COURTYARD{% endblock %}
+{% block page %}admin-login{% endblock %}
+{% block content %}
+<section class="auth-layout compact">
+  <div class="auth-visual"><h1>Admin command center.</h1><p>Default admin: admin@picklehub.com / admin123</p></div>
+  <form class="glass form-card" method="post">
+    <h2>Admin Login</h2>
+    <label>Email<input type="email" name="email" required value="admin@picklehub.com"></label>
+    <label>Password<input type="password" name="password" required placeholder="admin123"></label>
+    <button class="btn neon" type="submit">Enter Dashboard</button>
+  </form>
+</section>
+{% endblock %}

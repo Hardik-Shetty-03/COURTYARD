@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign In | THE COURTYARD{% endblock %}
+{% block page %}login{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-visual">
+    <h1>Access the court grid.</h1>
+    <p>Sign in or create an account to book multiple courts, continuous hours, and view your booking history.</p>
+  </div>
+  <div class="auth-cards">
+    <form class="glass form-card" method="post">
+      <input type="hidden" name="mode" value="login">
+      <h2>Sign In</h2>
+      <label>Email<input type="email" name="email" required placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" required placeholder="Password"></label>
+      <button class="btn neon" type="submit">Sign In</button>
+    </form>
+    <form class="glass form-card" method="post">
+      <input type="hidden" name="mode" value="signup">
+      <h2>Sign Up</h2>
+      <label>Name<input name="name" required placeholder="Full name"></label>
+      <label>Email<input type="email" name="email" required placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" required placeholder="Create password"></label>
+      <button class="btn ghost" type="submit">Create Account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

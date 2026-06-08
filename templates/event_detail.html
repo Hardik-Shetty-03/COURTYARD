@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ event.eventName }} | THE COURTYARD{% endblock %}
+{% block page %}event-detail{% endblock %}
+{% block content %}
+<section class="subhero">
+  <div>
+    <p class="eyebrow">Events Gallery</p>
+    <h1>{{ event.eventName }}</h1>
+    <p>{{ event.eventDate }}</p>
+    <p>{{ event.description }}</p>
+    <a class="btn ghost" href="{{ url_for('about') }}">Back to About</a>
+  </div>
+  <img src="{{ url_for('static', filename=event.coverImageUrl or 'images/pickleball-facility.png') }}" alt="{{ event.eventName }}">
+</section>
+
+<section class="gallery-grid">
+  {% for image in images %}
+    <button class="gallery-item" type="button" data-lightbox-src="{{ url_for('static', filename=image.imageUrl) }}" data-lightbox-caption="{{ image.caption or event.eventName }}">
+      <img src="{{ url_for('static', filename=image.imageUrl) }}" alt="{{ image.caption or event.eventName }}">
+      {% if image.caption %}<span>{{ image.caption }}</span>{% endif %}
+    </button>
+  {% else %}
+    <div class="table-card glass"><p>No gallery images have been uploaded for this event yet.</p></div>
+  {% endfor %}
+</section>
+
+<div class="lightbox" data-lightbox hidden>
+  <button type="button" class="lightbox-close" data-lightbox-close>Close</button>
+  <img src="" alt="">
+  <p></p>
+</div>
+{% endblock %}
